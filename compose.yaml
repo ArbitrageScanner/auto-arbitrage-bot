@@ -1,0 +1,29 @@
+# autoarb-bot: install or update with ./install.sh (see README.md).
+services:
+  autoarb:
+    build: .
+    image: autoarb-bot:local
+    container_name: autoarb
+    restart: unless-stopped
+    # The panel listens on the server's 127.0.0.1:8787 only; the bot needs
+    # no inbound ports.
+    network_mode: host
+    # Written by install.sh: the owner of data/ and master.key.
+    user: "${UID:?run ./install.sh}:${GID:?run ./install.sh}"
+    volumes:
+      - ./data:/work/data
+    stop_grace_period: 90s
+    # The key file of the automatic mode. Remove these lines and the
+    # secrets section below for the manual mode: then the panel password
+    # opens the keys after every restart.
+    environment:
+      AUTOARB_MASTER_FILE: /run/secrets/master
+    secrets:
+      - master
+    logging:
+      driver: json-file
+      options: {max-size: 20m, max-file: "5"}
+
+secrets:
+  master:
+    file: ./master.key

@@ -1,0 +1,31 @@
+# autoarb-bot: the file is optional. Everything a client sets (exchange
+# keys, our API key, limits, exchanges) is set in the panel and kept in
+# data_dir: settings.json and secrets.enc (encrypted).
+
+# State, journal, settings and keys (relative to this file).
+data_dir = "data"
+
+[panel]
+# Only this machine by default: reach it from elsewhere through an SSH
+# tunnel (ssh -N -L 8787:127.0.0.1:8787 user@server). Another address
+# exposes the login page to whoever can reach it.
+listen = "127.0.0.1:8787"
+
+# The sections below are read only once, when data_dir has no
+# settings.json yet, to seed it; after that the panel owns the settings.
+#
+# [server]
+# url = "wss://b2b.api.arbitragescanner.io/api/screener-v3/v1/autoarb/ws"
+#
+# [limits]
+# max_leg_usdt = 100       # one leg's notional
+# max_total_usdt = 1000    # all open legs together
+# max_positions = 5
+# max_leverage = 3
+# daily_loss_usdt = 50     # equity drop since 00:00 UTC that stops new opens; 0 = off
+#
+# [bybit]
+# [okx]
+#
+# [monitor]
+# every_s = 5              # balances, positions, lost legs

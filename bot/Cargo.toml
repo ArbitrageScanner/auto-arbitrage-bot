@@ -1,0 +1,38 @@
+[package]
+name = "autoarb-bot"
+version = "0.1.3"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Auto-arbitrage bot: runs our server's trade plans on the client's exchange accounts"
+
+[lib]
+name = "autoarb_bot"
+path = "src/lib.rs"
+
+[[bin]]
+name = "autoarb-bot"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "query"] }
+argon2 = { version = "0.5", default-features = false, features = ["alloc"] }
+autoarb-proto = { path = "../proto" }
+autoarb-venues = { path = "../venues" }
+base64 = "0.22"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots", "gzip", "json"] }
+ring = "0.17"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "signal", "io-std", "io-util", "net"] }
+tokio-tungstenite = { version = "0.24", features = ["rustls-tls-webpki-roots"] }
+toml = "0.9"
+zeroize = "1"
+
+[dev-dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots", "json", "cookies"] }
+rcgen = "0.13"
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }

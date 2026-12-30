@@ -1,0 +1,40 @@
+Arbitrage Scanner Bot License
+
+Copyright (c) 2026 Arbitrage Scanner. All rights reserved except as granted
+below.
+
+"Software" means the source code, binaries and documentation in this
+repository. "Service" means the Arbitrage Scanner auto-arbitrage service.
+"You" means the person or organization using the Software.
+
+1. Permission. You may, free of charge, download, build, run and study the
+   Software, and change it for your own use, in order to trade on your own
+   exchange accounts with the Service.
+
+2. Limits. Without written permission from Arbitrage Scanner you may not:
+   a) sell, rent, sublicense or otherwise provide the Software, changed or
+      not, to others for a fee or as part of a paid product or service;
+   b) use the Software or parts of it to create or run a product or service
+      that competes with the Service;
+   c) distribute changed copies of the Software, except as a fork on GitHub
+      made to propose changes to this repository;
+   d) remove or change this license or the copyright notices.
+
+3. Names. This license gives no right to use the Arbitrage Scanner name or
+   logo. Exchange names and logos belong to their owners.
+
+4. Third-party components. Libraries and fonts used by the Software are
+   under their own licenses, which this license does not change.
+
+5. End of permission. If you break these terms, your permission ends and you
+   must stop using the Software. You may first close positions that the
+   Software has opened.
+
+6. No warranty. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+   KIND, EXPRESS OR IMPLIED. Trading involves risk, including the loss of all
+   funds. You decide whether to run the Software, with which limits and on
+   which accounts.
+
+7. Liability. To the extent the law allows, Arbitrage Scanner and the authors
+   are not liable for any damages or losses, including trading losses and lost
+   profit, arising from the Software or its use.

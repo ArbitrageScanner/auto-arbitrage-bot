@@ -1,0 +1,20 @@
+[workspace]
+resolver = "3"
+members = ["proto", "venues", "bot"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.90"
+publish = false
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+panic = "abort"
+
+# Argon2id at 64 MiB takes seconds unoptimized: tests unlock vaults often.
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
