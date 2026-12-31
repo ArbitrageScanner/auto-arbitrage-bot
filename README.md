@@ -1,46 +1,46 @@
-# Бот автоарбитража Arbitrage Scanner
+# Arbitrage Scanner auto-arbitrage bot
 
-[English](README.en.md)
+[Русский](README.ru.md)
 
-Бот работает на вашем сервере с вашими API-ключами бирж и исполняет сделки, которые присылает сервер автоарбитража Arbitrage Scanner. Ключи бирж не покидают ваш сервер: сервер Arbitrage Scanner их не получает и ордера сам не ставит. Без подключения к нашему серверу бот новых сделок не открывает.
+The bot runs on your server with your exchange API keys and executes the trades that the Arbitrage Scanner auto-arbitrage server sends it. Your exchange keys never leave your server: the Arbitrage Scanner server does not get them and places no orders itself. Without a connection to our server the bot opens no new trades.
 
-## Что бот делает
+## What the bot does
 
-- Получает от сервера готовый план сделки и исполняет его: две ноги на двух биржах или спот и фьючерс на одной, лимитные IOC-ордера по ценам из плана. Хуже лимита бот не покупает и не продаёт.
-- Если вторая нога не исполнилась за отведённое время, закрывает первую. Ноги без пары бот не оставляет.
-- Сразу после входа ставит на биржах аварийные стопы фьючерсных ног. Они работают, даже если бот или связь с сервером упали.
-- Если одна нога закрылась на бирже сама (стоп, ликвидация), закрывает вторую.
-- Не выходит за ваши лимиты: на сделку, на сумму позиций, на число позиций, на плечо, на дневной убыток.
-- Ведёт журнал всех ордеров у себя (`data/journal/`) и отправляет его на сервер.
+- Receives a ready trade plan from the server and executes it: two legs on two exchanges, or spot and perpetual on one, as limit IOC orders at the plan's prices. It never buys or sells worse than the limit.
+- If the second leg does not fill in time, it closes the first. It never leaves a leg without its pair.
+- Right after an entry it places emergency stops for the perpetual legs on the exchanges. They work even if the bot or its connection to the server is down.
+- If one leg is closed by the exchange (a stop, a liquidation), it closes the other.
+- Stays within your limits: per leg, on all positions together, on the number of positions, on leverage, on the daily loss.
+- Keeps a journal of every order locally (`data/journal/`) and sends it to the server.
 
-## Риски
+## Risks
 
-Бот торгует вашими деньгами. Арбитражная сделка может закрыться в убыток: цены уходят, пока исполняется вторая нога, комиссии и финансирование съедают разницу, биржа может задержать ордер или остановить торговлю монетой. Лимиты бота ограничивают размер позиций и дневной убыток, но не гарантируют прибыль. Начните с небольших лимитов и увеличивайте их, когда увидите результат.
+The bot trades your money. An arbitrage trade can close at a loss: prices move while the second leg fills, fees and funding eat the spread, an exchange can delay an order or halt a coin. The bot's limits cap the size of positions and the daily loss, but they do not guarantee a profit. Start with small limits and raise them once you have seen the results.
 
-## Что нужно
+## What you need
 
-1. **Доступ к автоарбитражу** — ключ API Arbitrage Scanner, к которому подключён автоарбитраж. Его выдаёт ваш менеджер Arbitrage Scanner. Обычный ключ API без автоарбитража бот не подключит.
-2. **Счета на биржах** с USDT и API-ключами (см. ниже).
-3. **Сервер на Linux (x86_64) с Docker** и Docker Compose v2. Лучше поближе к биржам и с точным временем (NTP). Сборка образа требует около 2 ГБ памяти и несколько минут; работающему боту хватает 256 МБ. Без Docker можно запустить готовый файл, см. «[Без Docker](#без-docker)».
+1. **Auto-arbitrage access**: an Arbitrage Scanner API key with auto-arbitrage enabled. Your Arbitrage Scanner manager issues it. A regular API key without auto-arbitrage will not connect.
+2. **Exchange accounts** with USDT and API keys (see below).
+3. **A Linux server (x86_64) with Docker** and Docker Compose v2, preferably close to the exchanges and with accurate time (NTP). Building the image takes about 2 GB of memory and a few minutes; the running bot needs 256 MB. Without Docker you can run the ready-made binary, see [Without Docker](#without-docker).
 
-## Ключи бирж
+## Exchange keys
 
-Создайте на каждой бирже ключ **только с правами чтения и торговли (спот и деривативы)**. С ключом, у которого есть право вывода, бот не запустится. На Gate право вывода (withdraw) не включайте; право кошелька (wallet) — это переводы между своими счетами Gate, его можно оставить.
+On each exchange create a key **with read and trade rights only (spot and derivatives)**. The bot refuses to start with a key that may withdraw. On Gate do not enable withdraw; the wallet right only moves funds between your own Gate accounts and may stay.
 
-Привяжите ключ к IP вашего сервера. Без привязки некоторые биржи (Bybit) отключают ключ примерно через 3 месяца.
+Bind the key to your server's IP. Some exchanges (Bybit) disable unbound keys after about 3 months.
 
-Поддерживаются:
-- **Bybit** (USDT-перпетуалы, единый аккаунт). Режим позиций one-way бот включает сам.
-- **OKX** (USDT-свопы, кросс-маржа). Режим net бот включает сам; при этом на OKX не должно быть открытых позиций.
-- **KuCoin, MEXC, Gate, BingX** (USDT-перпетуалы). Спот и фьючерсы у них в разных кошельках: держите USDT на обоих.
+Supported:
+- **Bybit** (USDT perpetuals, unified account). The bot switches to one-way position mode itself.
+- **OKX** (USDT swaps, cross margin). The bot switches to net mode itself; OKX requires no open positions for that.
+- **KuCoin, MEXC, Gate, BingX** (USDT perpetuals). Spot and futures are separate wallets there: keep USDT on both.
 
-Спот к USDT торгуется на всех шести. Бот продаёт только монеты, которые купил сам; ваши монеты на том же счёте он не трогает.
+USDT spot trades on all six. The bot sells only the coins it bought itself; your own coins on the same account are left alone.
 
-Фьючерсами на символах бота не торгуйте вручную с его счёта: на бирже одна позиция на символ, и ваши сделки смешаются со сделками бота. Лучше заведите для бота отдельный субаккаунт.
+Do not trade perpetuals on the bot's symbols by hand from its account: an exchange keeps one position per symbol, and your trades would mix with the bot's. A separate sub-account for the bot is best.
 
-## Установка
+## Install
 
-На сервере:
+On the server:
 
 ```sh
 git clone https://github.com/ArbitrageScanner/auto-arbitrage-bot.git autoarb-bot
@@ -48,27 +48,27 @@ cd autoarb-bot
 ./install.sh
 ```
 
-Скрипт проверит Docker, создаст папку данных `data/` и файл-ключ `master.key` (см. «[Безопасность](#безопасность)»), соберёт образ из этих исходников, запустит бота и напечатает **код настройки** для первого входа. Код можно найти и позже: `docker logs autoarb`.
+The script checks Docker, creates the data folder `data/` and the key file `master.key` (see [Security](#security)), builds the image from these sources, starts the bot and prints the **setup code** for the first login. You can also find the code later: `docker logs autoarb`.
 
-Панель управления открыта только на самом сервере (127.0.0.1:8787), снаружи бот ничего не слушает. С вашего компьютера откройте туннель и зайдите в панель:
+The control panel listens only on the server itself (127.0.0.1:8787); the bot listens on nothing outside. From your computer, open a tunnel and go to the panel:
 
 ```sh
-ssh -N -L 8787:127.0.0.1:8787 user@ваш-сервер
-# браузер: http://127.0.0.1:8787
+ssh -N -L 8787:127.0.0.1:8787 user@your-server
+# browser: http://127.0.0.1:8787
 ```
 
-При первом входе панель спросит код настройки и попросит задать пароль панели. Дальше всё задаётся в панели:
-1. **Биржи и ключи** — ключ API Arbitrage Scanner и ключи бирж. Кнопка «Проверить» показывает права ключа и балансы, ничего не сохраняя.
-2. **Лимиты** — на ногу, на все позиции, число позиций, плечо, дневной убыток.
-3. Когда всё задано, бот сам подключается к биржам и к серверу. Изменения в работающем боте применяются кнопкой «Применить»: торговля перезапускается между сделками, открытые позиции остаются.
+At the first login the panel asks for the setup code and a panel password. Everything else is set in the panel:
+1. **Exchanges and keys**: the Arbitrage Scanner API key and the exchange keys. "Check" shows a key's rights and balances without saving anything.
+2. **Limits**: per leg, all positions, number of positions, leverage, daily loss.
+3. Once everything is set, the bot connects to the exchanges and to the server by itself. Changes to a running bot take effect with "Apply": trading restarts between trades, open positions stay.
 
-На вкладке «Обзор»: капитал, позиции с их стопами на биржах, балансы, журнал, кнопки «Пауза» и «Закрыть всё». Обе кнопки работают и без связи с сервером.
+The Overview tab shows capital, positions with their stops on the exchanges, balances, the journal, and the Pause and Close all buttons. Both work without a connection to the server.
 
-## Кабинет
+## Cabinet
 
-Результаты автоарбитража по вашему счёту — сделки, капитал, причины остановок — видны в кабинете: https://screener-v3.arbitragescanner.io/autoarb/. Вход — тем же ключом API Arbitrage Scanner, что задан в боте. Панель бота показывает то, что видит бот на ваших биржах; кабинет — то, что видит сервер.
+The auto-arbitrage results for your account (trades, capital, why entries stopped) are in the cabinet: https://screener-v3.arbitragescanner.io/autoarb/. Sign in with the same Arbitrage Scanner API key the bot uses. The bot's panel shows what the bot sees on your exchanges; the cabinet shows what the server sees.
 
-## Обновление
+## Update
 
 ```sh
 cd autoarb-bot
@@ -76,46 +76,46 @@ git pull
 ./install.sh
 ```
 
-Скрипт пересоберёт образ и перезапустит бота. Данные, ключи и открытые позиции сохраняются: при остановке бот до минуты ждёт конца начатых сделок, а позиции на биржах всё это время защищают стопы.
+The script rebuilds the image and restarts the bot. Data, keys and open positions are kept: on stop the bot waits up to a minute for trades in progress, and the stops protect the positions on the exchanges meanwhile.
 
-## Управление из командной строки
+## Command line
 
-Работает и без связи с сервером:
+Works without a connection to the server:
 
 ```sh
-docker exec autoarb autoarb-bot pause       # не открывать новых сделок
+docker exec autoarb autoarb-bot pause       # no new trades
 docker exec autoarb autoarb-bot resume
-docker exec -it autoarb autoarb-bot close-all   # пауза и закрытие всех позиций по рынку
+docker exec -it autoarb autoarb-bot close-all   # pause and close every position at market
 docker exec autoarb autoarb-bot status
 ```
 
-Если бот остановлен, `close-all` подключится к биржам и закроет позиции сам (спросит пароль панели, если нет файла-ключа):
+If the bot is stopped, `close-all` connects to the exchanges and closes the positions itself (it asks for the panel password if there is no key file):
 
 ```sh
 docker compose run --rm -it autoarb close-all
 ```
 
-Остановка: `docker compose down`. Бот перестаёт брать новые сделки и до минуты ждёт, пока закончатся начатые. Открытые позиции остаются на биржах со стопами. Чтобы закрыть их, сначала выполните `close-all`.
+Stop: `docker compose down`. The bot takes no new trades and waits up to a minute for those in progress. Open positions stay on the exchanges with their stops; to close them, run `close-all` first.
 
-## Безопасность
+## Security
 
-- Ключи бирж и ключ API Arbitrage Scanner лежат в `data/secrets.enc`, зашифрованные (ChaCha20-Poly1305) случайным ключом данных. Сам ключ данных хранится только зашифрованным: паролем панели (Argon2id) и, в автоматическом режиме, файлом-ключом `master.key`. Папка `data/` без пароля или файла-ключа ничего не открывает.
-- **Автоматический режим** (по умолчанию, файл-ключ подключён в `compose.yaml`): после перезагрузки сервера бот сам открывает ключи и продолжает следить за позициями. Храните `master.key` отдельно от резервных копий `data/`.
-- **Ручной режим** (уберите `environment` и `secrets` из `compose.yaml` или переключите в панели): ключи открывает только пароль в панели. После каждого перезапуска бот ждёт вас: не торгует и не следит за позициями, позиции защищают только стопы на биржах.
-- Панель: только 127.0.0.1, пароль не короче 10 символов, после 5 неверных попыток — паузы с удвоением до 15 минут. Сессия живёт 30 минут без действий и не больше 12 часов. Ключи в браузер не возвращаются: видны только первые символы.
-- Ключ биржи с правом вывода бот не примет.
+- The exchange keys and the Arbitrage Scanner API key are kept in `data/secrets.enc`, encrypted (ChaCha20-Poly1305) with a random data key. The data key itself is stored only encrypted: by the panel password (Argon2id) and, in automatic mode, by the key file `master.key`. The `data/` folder opens nothing without the password or the key file.
+- **Automatic mode** (the default, the key file is mounted in `compose.yaml`): after a server reboot the bot opens the keys itself and keeps watching the positions. Keep `master.key` apart from backups of `data/`.
+- **Manual mode** (remove `environment` and `secrets` from `compose.yaml`, or switch in the panel): only the panel password opens the keys. After every restart the bot waits for you: it does not trade or watch positions, only the exchanges' stops protect them.
+- Panel: 127.0.0.1 only, a password of at least 10 characters, after 5 wrong attempts a pause that doubles up to 15 minutes. A session lasts 30 minutes idle and 12 hours at most. Keys are never sent back to the browser: only their first characters are shown.
+- The bot refuses an exchange key that may withdraw.
 
-## Если что-то не так
+## Troubleshooting
 
-- **Бот не подключается к серверу.** Проверьте ключ API Arbitrage Scanner в панели. Если ключ верный, а связь не появляется, напишите менеджеру: к ключу должен быть подключён автоарбитраж.
-- **Сервер отключает бота.** На одном ключе API может работать только один бот: не запускайте вторую копию.
-- **Предупреждение о времени.** Бот берёт время у бирж и у сервера, поэтому неточные часы торговле не мешают, но при расхождении больше 5 секунд он предупреждает. Включите NTP: `timedatectl set-ntp true`.
-- **Забыли пароль панели.** Остановите бота, удалите `data/secrets.enc`, запустите `./install.sh` и задайте ключи заново. Позиции, журнал и настройки сохранятся. Без пароля и без `master.key` старый файл не открыть.
-- **Что происходит.** `docker logs --tail 200 autoarb` и вкладка «Журнал» в панели.
+- **The bot does not connect to the server.** Check the Arbitrage Scanner API key in the panel. If the key is right and the connection does not come up, contact your manager: the key needs auto-arbitrage enabled.
+- **The server disconnects the bot.** Only one bot may run on one API key: do not start a second copy.
+- **A clock warning.** The bot takes the time from the exchanges and the server, so an inaccurate clock does not affect trading, but it warns when the drift exceeds 5 seconds. Enable NTP: `timedatectl set-ntp true`.
+- **Forgot the panel password.** Stop the bot, delete `data/secrets.enc`, run `./install.sh` and set the keys again. Positions, journal and settings are kept. Without the password and `master.key` the old file cannot be opened.
+- **What is going on.** `docker logs --tail 200 autoarb` and the Journal tab in the panel.
 
-## Без Docker
+## Without Docker
 
-Каждый релиз — один статический файл `autoarb-bot-X.Y.Z-linux-x86_64` (подходит любому Linux на x86_64) и `SHA256SUMS` рядом с ним, в разделе [Releases](https://github.com/ArbitrageScanner/auto-arbitrage-bot/releases) этого репозитория. Сначала сверьте контрольную сумму:
+Each release is one static file `autoarb-bot-X.Y.Z-linux-x86_64` (runs on any x86_64 Linux) with `SHA256SUMS` next to it, under this repository's [Releases](https://github.com/ArbitrageScanner/auto-arbitrage-bot/releases). Check the checksum first:
 
 ```sh
 sha256sum -c --ignore-missing SHA256SUMS
@@ -124,7 +124,7 @@ sudo useradd --system --home-dir /var/lib/autoarb --create-home autoarb
 sudo -u autoarb sh -c 'umask 077; head -c 32 /dev/urandom | base64 > /var/lib/autoarb/master.key'
 ```
 
-Служба systemd, файл `/etc/systemd/system/autoarb.service`:
+A systemd service, `/etc/systemd/system/autoarb.service`:
 
 ```ini
 [Unit]
@@ -139,7 +139,7 @@ Environment=AUTOARB_MASTER_FILE=/var/lib/autoarb/master.key
 ExecStart=/usr/local/bin/autoarb-bot -c /var/lib/autoarb/config.toml run
 Restart=on-failure
 RestartSec=5
-# Остановка ждёт конца начатых сделок (до минуты).
+# A stop waits for trades in progress (up to a minute).
 TimeoutStopSec=90
 NoNewPrivileges=yes
 ProtectSystem=strict
@@ -153,18 +153,18 @@ WantedBy=multi-user.target
 
 ```sh
 sudo systemctl daemon-reload && sudo systemctl enable --now autoarb
-journalctl -u autoarb | grep "setup code"     # код настройки для первого входа
+journalctl -u autoarb | grep "setup code"     # the setup code for the first login
 sudo -u autoarb autoarb-bot -c /var/lib/autoarb/config.toml status
 ```
 
-Файл `config.toml` не обязателен: без него данные лежат в `/var/lib/autoarb/data`. Пример — [bot/config.example.toml](bot/config.example.toml). Для ручного режима уберите строку `Environment=AUTOARB_MASTER_FILE=…`. Команды `pause`, `resume`, `close-all`, `status` запускаются так: `sudo -u autoarb autoarb-bot -c /var/lib/autoarb/config.toml <команда>`. Обновление: замените файл в `/usr/local/bin` и выполните `sudo systemctl restart autoarb`.
+`config.toml` is optional: without it the data lives in `/var/lib/autoarb/data`. Example: [bot/config.example.toml](bot/config.example.toml). For manual mode remove the `Environment=AUTOARB_MASTER_FILE=…` line. The `pause`, `resume`, `close-all`, `status` commands run as `sudo -u autoarb autoarb-bot -c /var/lib/autoarb/config.toml <command>`. Update: replace the file in `/usr/local/bin` and run `sudo systemctl restart autoarb`.
 
-## Пока нет
+## Not yet
 
-- Переводов между спотовым и фьючерсным кошельками (KuCoin, MEXC, Gate, BingX): USDT нужен на обоих.
+- Transfers between the spot and futures wallets (KuCoin, MEXC, Gate, BingX): keep USDT on both.
 
-Сборка из исходников и тесты — в [DEVELOPMENT.md](DEVELOPMENT.md).
+Building from source and tests: [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## Лицензия
+## License
 
-Бот предназначен для работы с сервисом Arbitrage Scanner. Его можно запускать, изучать и менять для себя; перепродавать и строить на нём конкурирующий сервис нельзя. Полные условия — в [LICENSE](LICENSE).
+The bot is meant for use with the Arbitrage Scanner service. You may run, study and change it for yourself; you may not resell it or build a competing service on it. Full terms: [LICENSE](LICENSE).
